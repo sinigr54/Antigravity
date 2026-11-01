@@ -1,0 +1,8 @@
+/target/
+/dist/
+__pycache__/
+*.ag-local-backups/
+*.ag-local.lock
+*.ag-local-*.tmp
+*.ag-local-*.displaced
+*.ag-local-*.interrupted

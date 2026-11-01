@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "verified_on": "2026-11-01",
+  "scope": "static_only_windows_x64_official_client_files",
+  "official_landing_page": "https://antigravity.google/download",
+  "client_or_installer_executed": false,
+  "windows_client_runtime_tested": false,
+  "arm64_official_client_fixture_tested": false,
+  "production_transform_test_status": "passed_on_2026-11-01_using_production_rust_inspect_and_transform",
+  "installers": [
+    {
+      "id": "desktop_windows_x64",
+      "version": "2.28.2",
+      "url": "https://storage.googleapis.com/antigravity-public/antigravity-hub/2.28.2-5937220255875072/windows-x64/Antigravity-x64.exe",
+      "bytes": 167073856,
+      "sha256": "86ad551f5b6587dd5f3307a0c9d8085ce6f46094ca2f809e3dd3f341615701d0",
+      "container": "NSIS; nested $PLUGINSDIR/app-64.7z"
+    },
+    {
+      "id": "ide_windows_x64",
+      "version": "2.6.0",
+      "url": "https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity/stable/2.6.0-5526304964083712/windows-x64/Antigravity%20IDE.exe",
+      "bytes": 199646064,
+      "sha256": "116bee6f9a5cddf5aa17b4450728ae3375a7f0bf2d4965d16d9fa2a63b3bebbc",
+      "container": "Inno Setup 6.4.0.1",
+      "entry_prefix": "code$GetDestDir/"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "desktop_native",
+      "source_installer": "desktop_windows_x64",
+      "relative_path": "resources/bin/language_server.exe",
+      "bytes": 182867968,
+      "sha256": "a51a80eb1b355dc523dd9a6d7cec098ad450e3c9fb30d6001806cac86814f37b",
+      "pe_machine": "0x8664",
+      "string_counts": {
+        "ineligible": 8,
+        "inexigible": 0,
+        "https_proxy": 2,
+        "AG_LS_PROXY": 0
+      },
+      "expected_native_byte_deltas": 8,
+      "pe_certificate_table": {
+        "offset": 0,
+        "bytes": 0
+      },
+      "production_transform_test": {
+        "passed": true,
+        "patched_sha256": "4e6d4adcdf56872201e37c011cabf790186c253c6492502500bb758da189d819",
+        "actual_byte_deltas": 8,
+        "length_and_proxy_names_preserved": true
+      }
+    },
+    {
+      "id": "desktop_asar",
+      "source_installer": "desktop_windows_x64",
+      "relative_path": "resources/app.asar",
+      "bytes": 4615355,
+      "sha256": "046fa2ba9abe96bc915eb7ed12887c067396a8a12148842ab4f4e2cd05a68feb",
+      "entry": {
+        "path": "dist/main.js",
+        "bytes": 21588,
+        "sha256": "66fa884c96dee5dd6a536711d35fc90fee853e9a2eede40fb4d1ab576e4ea50f",
+        "matches_asar_integrity_hash": true,
+        "modern_desktop_predicate": true,
+        "required_marker_counts": {
+          "./languageServer": 1,
+          "./ipcHandlers": 1
+        },
+        "absent_markers": [
+          "_handleAuthErrorResponse",
+          "getUserStatus",
+          "\"AUTH_SUCCESS\"",
+          "\"SET_INELIGIBLE\"",
+          "AG_PROXY_HOOK",
+          "/*[AG_PATCHED]*/",
+          "/*[AG_EXT_PATCHED]*/",
+          "// UNLOCKED",
+          "AG_LS_PROXY"
+        ]
+      }
+    },
+    {
+      "id": "ide_auth_js",
+      "source_installer": "ide_windows_x64",
+      "relative_path": "resources/app/out/main.js",
+      "bytes": 12946323,
+      "sha256": "2a0e8928e47f354324a1622ae114a77839bbc2c1e22c77ca2917df5a6c19e5c5",
+      "ide_pattern_match_count": 1,
+      "ide_pattern_capture_groups": 12,
+      "original_node_check_exit_code": 0,
+      "bundled_native_backend_present": false,
+      "downloaded_backend_path": "%USERPROFILE%\\.gemini\\bin\\agy.exe",
+      "vscode_base_version": "1.107.0",
+      "product_commit": "9e3a5da5d6731effd57d47d88bbe5df14ac6ccdd",
+      "production_transform_test": {
+        "passed": true,
+        "patched_sha256": "ba3ca0f7c2a2f3392643ad25a214d70eab635d668bb15c56878f3b40fc30e086",
+        "patched_bytes": 12946568,
+        "original_and_patched_node_check_exit_code": 0
+      }
+    },
+    {
+      "id": "shared_agy_native",
+      "version": "1.4.12",
+      "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.4.12-4768735748292608/windows-x64/cli_windows_x64.exe",
+      "bytes": 212941464,
+      "sha256": "b4bbcc9f65d355bc84523d4f43e1ead34992890baf60c24e4ccbf605e2da6858",
+      "sha512": "6f44299b3b2f8ddb349f1e21bf07962c602a117adb62d7e81a4b041ede2067ec77ed26059f8636cb94295bfc9dd9f8ca9bf9ca4f4b4159ee6171a17a082c4082",
+      "manifest_digest_matches": true,
+      "pe_machine": "0x8664",
+      "string_counts": {
+        "ineligible": 9,
+        "inexigible": 0,
+        "https_proxy": 2,
+        "AG_LS_PROXY": 0
+      },
+      "expected_native_byte_deltas": 9,
+      "pe_certificate_table": {
+        "offset": 212931072,
+        "bytes": 10392
+      },
+      "authenticode_chain_verified": false,
+      "native_patch_invalidates_existing_authenticode_signature": true,
+      "production_transform_test": {
+        "passed": true,
+        "patched_sha256": "08e003dee15c865c1da101fb811f4443cd7a86ddc88b423a6a6690435d7aa57c",
+        "actual_byte_deltas": 9,
+        "length_and_proxy_names_preserved": true
+      }
+    }
+  ],
+  "shared_backend_manifest": {
+    "url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/windows_amd64.json",
+    "discovered_in": "IDE resources/app/extensions/agy/vscode/extension.js",
+    "response": {
+      "version": "1.4.12",
+      "url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.4.12-4768735748292608/windows-x64/cli_windows_x64.exe",
+      "sha512": "6f44299b3b2f8ddb349f1e21bf07962c602a117adb62d7e81a4b041ede2067ec77ed26059f8636cb94295bfc9dd9f8ca9bf9ca4f4b4159ee6171a17a082c4082"
+    }
+  },
+  "extraction_tools": [
+    {
+      "name": "7-Zip",
+      "version": "26.05",
+      "url": "https://github.com/ip7z/7zip/releases/download/26.05/7z2605-linux-x64.tar.xz",
+      "sha256": "22cf82fcc6eb7474f1d5bb4f02c0f8ebd573a718089d6833dc30f8350a3b232e",
+      "digest_source": "https://api.github.com/repos/ip7z/7zip/releases/tags/26.05",
+      "release_asset_digest_matched": true
+    },
+    {
+      "name": "innoextract",
+      "version": "1.10-dev",
+      "repository": "https://github.com/dscharrer/innoextract.git",
+      "commit": "6e9e34ed0876014fdb46e684103ef8c3605e382e",
+      "reason": "Inno Setup 6.4.0.1 is unsupported by innoextract release 1.9",
+      "compiler": "GCC 13.3",
+      "build_dependencies_source": "https://snapshot.ubuntu.com/ubuntu/20260828T000000Z",
+      "build_dependencies_distribution": "Ubuntu noble; signed apt metadata; download-only packages extracted into temporary sysroot"
+    }
+  ]
+}

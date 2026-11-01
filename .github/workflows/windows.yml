@@ -1,0 +1,109 @@
+name: Windows local patcher
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-2025
+            target: x86_64-pc-windows-msvc
+          - arch: arm64
+            runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+
+    steps:
+      - name: Check out the exact revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned toolchain
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --component rustfmt --component clippy
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          rustup target add ${{ matrix.target }} --toolchain 1.99.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          rustc --version --verbose
+          cargo --version
+
+      - name: Fetch locked build dependencies
+        run: cargo fetch --locked --target ${{ matrix.target }}
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Check lints
+        run: cargo clippy --locked --offline --all-targets --target ${{ matrix.target }} -- -D warnings
+
+      - name: Test patching and restoration on fixtures
+        run: cargo test --locked --offline --all-targets --target ${{ matrix.target }}
+
+      - name: Build the Windows executable
+        run: cargo build --locked --offline --release --bin ag-local-patch --target ${{ matrix.target }}
+
+      - name: Smoke test the built executable
+        run: |
+          $binary = "target/${{ matrix.target }}/release/ag-local-patch.exe"
+          & $binary --help
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $binary --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package executable, notices and checksums
+        run: |
+          $package = "dist/${{ matrix.arch }}"
+          New-Item -ItemType Directory -Force -Path $package | Out-Null
+          Copy-Item "target/${{ matrix.target }}/release/ag-local-patch.exe" $package
+          Copy-Item README.md, LICENSE $package
+          Copy-Item docs "$package/docs" -Recurse
+          $build = [ordered]@{
+            repository = $env:GITHUB_REPOSITORY
+            commit = $env:GITHUB_SHA
+            target = "${{ matrix.target }}"
+            rust_toolchain = "1.99.1"
+            rustc = ((rustc --version --verbose) -join "`n")
+            runner_image = $env:ImageOS
+            runner_image_version = $env:ImageVersion
+            cargo_lock_sha256 = (Get-FileHash Cargo.lock -Algorithm SHA256).Hash.ToLowerInvariant()
+            workflow_run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          }
+          $build | ConvertTo-Json | Set-Content "$package/BUILDINFO.json" -Encoding utf8NoBOM
+          $packageRoot = (Resolve-Path $package).Path
+          $lines = Get-ChildItem $package -Recurse -File | Where-Object { $_.Name -ne 'SHA256SUMS' } | Sort-Object FullName | ForEach-Object {
+            $digest = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            $relative = $_.FullName.Substring($packageRoot.Length + 1).Replace('\', '/')
+            "$digest  $relative"
+          }
+          $lines | Set-Content "$package/SHA256SUMS" -Encoding ascii
+
+      - name: Upload the verified build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ag-local-patch-windows-${{ matrix.arch }}-${{ github.sha }}
+          path: dist/${{ matrix.arch }}/
+          if-no-files-found: error
+          retention-days: 30
+

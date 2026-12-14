@@ -1,0 +1,37 @@
+name: Publish verified macOS 0.2.0 archive
+
+on:
+  push:
+    branches: ['publish/macos-v0.2.0']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate the tested Universal 2 archive without running it
+        working-directory: dist
+        run: |
+          echo 'b72fd59831dbdaf58b6431a7b878fa8cd9f392d05950c127dc8fbcbd3ae91d37  ag-local-patch-macos-universal-0.2.0.tar.gz' > ag-local-patch-macos-universal-0.2.0.tar.gz.sha256
+          sha256sum -c ag-local-patch-macos-universal-0.2.0.tar.gz.sha256
+          tar -xzf ag-local-patch-macos-universal-0.2.0.tar.gz
+          cd ag-local-patch-macos-universal-0.2.0
+          sha256sum -c SHA256SUMS
+          grep -Fx 'commit=1c940a40d9e2154c50fb973c2f7540ede8f4c05b' BUILDINFO
+          grep -Fx 'architectures=arm64,x86_64' BUILDINFO
+          test -x ag-local-patch
+          file ag-local-patch
+      - name: Publish verified assets for the source commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view macos-v0.2.0 >/dev/null 2>&1; then exit 0; fi
+          gh release create macos-v0.2.0 dist/ag-local-patch-macos-universal-0.2.0.tar.gz dist/ag-local-patch-macos-universal-0.2.0.tar.gz.sha256 \
+            --target 1c940a40d9e2154c50fb973c2f7540ede8f4c05b --title 'Antigravity Local Patch 0.2.0 · macOS Universal 2' \
+            --notes-file docs/MACOS-RELEASE.md

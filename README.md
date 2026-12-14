@@ -1,4 +1,21 @@
-# Antigravity Local Patch для Windows
+# Antigravity Local Patch для Windows и macOS
+
+Автономный патчер Antigravity для работы с собственным VPN. Выберите сборку для своей платформы.
+
+| Платформа | Установка и проверка | Исходники |
+| --- | --- | --- |
+| macOS 13+, Apple Silicon и Intel | [Releases](https://github.com/sinigr54/Antigravity/releases) · [Инструкция для macOS](docs/MACOS.md) | Swift, `local-patcher/macos/` |
+| Windows x64 и arm64 | [Windows Actions](https://github.com/sinigr54/Antigravity/actions/workflows/windows.yml) · [Инструкция для Windows](#windows) | Rust, `local-patcher/main.rs` |
+
+Обе версии поддерживают `status`, `plan`, `apply` и `restore`. Сборки и форматы резервных копий раздельные. Возвращайте файлы той же платформенной версией патчера.
+
+## macOS
+
+Скачайте архив `ag-local-patch-macos-universal-<версия>.tar.gz` и соседний файл `.sha256`. [Инструкция](docs/MACOS.md) описывает сверку архива, проверку на временной копии и откат. По умолчанию Desktop меняет только `language_server`. Сертификат разработчика не требуется. **Строгая проверка ресурсов пакета после изменения не пройдёт**, поэтому macOS может отказать в запуске. Перед обновлением клиента верните оригинал.
+
+Для сборки из исходников выполните `sh build_macos.sh`, затем `sh tui.sh status`.
+
+## Windows
 
 Локальный патчер Antigravity для работы через **собственный VPN пользователя**. Он проверяет файлы установленного клиента, применяет известный локальный патч и сохраняет проверяемые оригиналы для отката.
 
@@ -19,7 +36,7 @@
 Get-FileHash .\ag-local-patch.exe -Algorithm SHA256
 ```
 
-Сравните его со строкой EXE в `SHA256SUMS`. Хеш проверяет целостность загрузки; доверие к ней зависит также от выбранного репозитория и коммита. Workflow публикует **артефакты сборки**, а не GitHub Releases.
+Сравните его со строкой EXE в `SHA256SUMS`. Хеш проверяет целостность загрузки; доверие к ней зависит также от выбранного репозитория и коммита. Windows workflow публикует артефакты сборки в Actions. В Releases размещены сборки macOS.
 
 ## Первый запуск
 
@@ -131,7 +148,7 @@ python build_rust.py --target x86_64-pc-windows-msvc --offline
 
 Единственная цель по умолчанию — `local-patcher/main.rs` с `discovery`, `patches` и `storage`. Настройки `autobins = false` и `build = false` исключают исторические `src/` и корневой `build.rs` из сборки. Эти файлы сохранены для прослеживаемости; приватные `.group`, relay/exits-компоненты и credentials новому EXE не нужны.
 
-`tui.ps1` запускает только уже имеющийся локальный EXE. `tui.sh` сообщает о Windows-направлении форка и ничего не скачивает или запускает. Изменение клиентских файлов на Linux/macOS не поддерживается.
+`tui.ps1` запускает только уже имеющийся локальный EXE. `tui.sh` на macOS запускает собранный локально инструмент. Linux не поддерживается.
 
 ## Происхождение и лицензия
 

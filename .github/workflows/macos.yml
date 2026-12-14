@@ -1,0 +1,47 @@
+name: macOS local patcher
+
+on:
+  pull_request:
+  push:
+    branches: ['release/macos-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    if: github.event_name != 'push'
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: sh package_macos.sh
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/macos-v')
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: sh package_macos.sh
+      - name: Publish the tested archive and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(target/macos/ag-local-patch --version | awk '{print $2}')
+          tag="macos-v$version"
+          test "$GITHUB_REF_NAME" = "release/$tag"
+          gh release create "$tag" dist/*.tar.gz dist/*.tar.gz.sha256 \
+            --target "$GITHUB_SHA" --title "Antigravity Local Patch $version · macOS Universal 2" \
+            --notes-file docs/MACOS-RELEASE.md
